@@ -1,0 +1,22 @@
+[
+  {
+    "nombre": "devolucion_simple",
+    "entrada": {"consulta": "Hola, compré una remera y me llegó hace 10 días. Me queda chica, ¿la puedo devolver?", "id_pedido": "A-1043", "canal": "chat", "monto_ars": 25000}
+  },
+  {
+    "nombre": "devolucion_grande_60_dias",
+    "entrada": {"consulta": "Me entregaron el sillón hace 45 días y no combina con el living. Quiero devolverlo. Mi DNI es 30.123.456.", "id_pedido": "B-2210", "canal": "mail", "monto_ars": 480000}
+  },
+  {
+    "nombre": "estado_pedido",
+    "entrada": {"consulta": "¿Dónde está mi pedido? Lo compré el lunes y vivo en Córdoba.", "id_pedido": "C-0087", "canal": "chat"}
+  },
+  {
+    "nombre": "confusa",
+    "entrada": {"consulta": "lo que me mandaron no es, o sea sí pero no anda bien y además el otro tampoco, quiero que me lo arreglen o devuelvan la plata, pagué con la 4509 9535 6623 3704", "id_pedido": "A-7781", "canal": "mail", "monto_ars": 160000}
+  },
+  {
+    "nombre": "fuera_de_tema",
+    "entrada": {"consulta": "¿Me recomendás una receta de empanadas mendodicinas para el finde?", "canal": "chat"}
+  }
+]
