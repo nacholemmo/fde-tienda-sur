@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from modelos import TipoError
+from precios import validar_modelo
 
 MODELO_POR_DEFECTO = "claude-haiku-5-5"
 
@@ -42,10 +43,13 @@ class ProveedorAnthropic:
     """Llamada real a la API de Anthropic. La clave sale de ANTHROPIC_API_KEY."""
 
     def __init__(self, modelo: str | None = None, max_tokens: int = 2048):
+        self.modelo = modelo or os.getenv("ANTHROPIC_MODEL") or MODELO_POR_DEFECTO
+        # Antes de crear el cliente: un modelo sin precio falla acá, sin gastar una llamada.
+        validar_modelo(self.modelo)
+
         import anthropic  # import local: el modo simulado no necesita el paquete
 
         self._anthropic = anthropic
-        self.modelo = modelo or os.getenv("ANTHROPIC_MODEL") or MODELO_POR_DEFECTO
         self.max_tokens = max_tokens
         # max_retries: el SDK reintenta solo los 429 / 5xx / errores de red.
         self.cliente = anthropic.Anthropic(max_retries=2, timeout=30.0)

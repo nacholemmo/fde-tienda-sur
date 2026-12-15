@@ -23,7 +23,7 @@ from modelos import (
     Salida,
     TipoError,
 )
-from precios import calcular_costo
+from precios import ModeloSinPrecio, calcular_costo
 from privacidad import enmascarar
 from prompts import REINTENTO_PROMPT, armar_system_prompt, armar_user
 from proveedores import ErrorProveedor, Proveedor, crear_proveedor
@@ -74,7 +74,9 @@ def motor(entrada: Entrada, proveedor: Proveedor | None = None) -> ResultadoMoto
     ]
 
     tokens_entrada = tokens_salida = 0
-    modelo = proveedor.modelo
+    # El costo se calcula con el modelo que se validó al crear el proveedor; el nombre que
+    # devuelve la API (`modelo`) solo se informa en la medición.
+    modelo_precio = modelo = proveedor.modelo
     inicio = time.perf_counter()
 
     def medicion(intentos: int) -> Medicion:
@@ -82,7 +84,7 @@ def motor(entrada: Entrada, proveedor: Proveedor | None = None) -> ResultadoMoto
             modelo=modelo,
             tokens_entrada=tokens_entrada,
             tokens_salida=tokens_salida,
-            costo_usd=round(calcular_costo(modelo, tokens_entrada, tokens_salida), 8),
+            costo_usd=round(calcular_costo(modelo_precio, tokens_entrada, tokens_salida), 8),
             latencia_ms=round((time.perf_counter() - inicio) * 1000, 1),
             intentos=intentos,
         )
@@ -152,7 +154,13 @@ def main() -> int:
         print(json.dumps({"ok": False, "tipo": "entrada_invalida", "errores": e.errors()}, default=str, indent=2))
         return 2
 
-    resultado = motor(entrada)
+    try:
+        proveedor = crear_proveedor()
+    except ModeloSinPrecio as e:
+        print(json.dumps({"ok": False, "tipo": "configuracion", "mensaje": str(e)}, ensure_ascii=False, indent=2))
+        return 2
+
+    resultado = motor(entrada, proveedor)
     print(resultado.model_dump_json(indent=2))
     return 0 if resultado.ok else 1
 

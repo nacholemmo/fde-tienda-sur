@@ -96,7 +96,8 @@ Medición real sobre las 5 consultas de `datos/consultas.json` (`uv run python s
 |---|---|---|
 | Tokens por consulta (entrada / salida) | 1461 / 570 | |
 | Costo por consulta | USD 0,00043 | menos de USD 0,05 ✅ |
-| Latencia | 3342 ms | 3 s o menos en el 95 % (H1) ❌ |
+| Latencia promedio | 3342 ms | |
+| Consultas en 3 s o menos | 40 % (2 de 5); percentil 95: 6151 ms | 95 % (H1) ❌ |
 | Salidas válidas | 5 de 5 (una en el reintento) | |
 
 Una consulta que valida al primer intento usa ~1.130 tokens de entrada y ~450 de salida

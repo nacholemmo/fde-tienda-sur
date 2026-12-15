@@ -24,11 +24,29 @@ PRECIOS: dict[str, Precio] = {
 }
 
 
-def calcular_costo(modelo: str, tokens_entrada: int, tokens_salida: int) -> float:
-    """Costo en USD de una llamada, a partir de los tokens del campo usage."""
+class ModeloSinPrecio(ValueError):
+    """El modelo no está en PRECIOS: no se podría calcular el costo de la llamada."""
+
+
+def validar_modelo(modelo: str) -> Precio:
+    """Devuelve el precio del modelo o falla si no está cargado.
+
+    Se llama al crear el proveedor, antes de cualquier llamada a la API: así un modelo
+    sin precio falla al arrancar y no después de haber pagado la consulta.
+    """
     precio = PRECIOS.get(modelo)
     if precio is None:
-        raise KeyError(f"No hay precio cargado para el modelo {modelo!r}")
+        disponibles = ", ".join(m for m in PRECIOS if m != "simulado")
+        raise ModeloSinPrecio(
+            f"No hay precio cargado para el modelo {modelo!r}. "
+            f"Modelos con precio: {disponibles}. Agregalo en src/precios.py o cambiá ANTHROPIC_MODEL."
+        )
+    return precio
+
+
+def calcular_costo(modelo: str, tokens_entrada: int, tokens_salida: int) -> float:
+    """Costo en USD de una llamada, a partir de los tokens del campo usage."""
+    precio = validar_modelo(modelo)
     entrada, salida = precio.entrada, precio.salida
     if precio.umbral_largo is not None and tokens_entrada > precio.umbral_largo:
         entrada, salida = precio.entrada_largo, precio.salida_largo
