@@ -88,6 +88,18 @@ calculado en código) y `Medicion` (modelo, tokens de `usage`, costo USD, latenc
 ## Modelo y costo
 
 `claude-haiku-5-5`: USD 0,10 por millón de tokens de entrada y USD 0,50 por millón de salida
-(prompts de hasta 100K tokens). Con ~650 tokens de entrada y ~300 de salida por consulta, cada
-consulta cuesta del orden de USD 0,0002, muy por debajo de la meta de la PE1 (USD 0,05).
-`effort: low` limita el razonamiento interno del modelo, que cuenta como tokens de salida.
+(prompts de hasta 100K tokens).
+
+Medición real sobre las 5 consultas de `datos/consultas.json` (`uv run python src/medir.py`):
+
+| Métrica | Promedio | Meta (PE1) |
+|---|---|---|
+| Tokens por consulta (entrada / salida) | 1461 / 570 | |
+| Costo por consulta | USD 0,00043 | menos de USD 0,05 ✅ |
+| Latencia | 3342 ms | 3 s o menos en el 95 % (H1) ❌ |
+| Salidas válidas | 5 de 5 (una en el reintento) | |
+
+Una consulta que valida al primer intento usa ~1.130 tokens de entrada y ~450 de salida
+(USD ~0,0004); la que necesitó reintento usó 2.782 / 1.120 (USD 0,00084) y tardó 6,2 s.
+La salida incluye el razonamiento interno del modelo, que se cobra aunque no se vea (por eso
+~500 tokens para un JSON de ~150); `effort: low` lo limita.
