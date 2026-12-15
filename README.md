@@ -10,20 +10,30 @@ el costo en USD y la latencia.
 
 ## Cómo correrlo
 
+El proyecto usa [uv](https://docs.astral.sh/uv/) para el entorno y las dependencias.
+
 ```bash
-git clone <url-del-repo> fde-tienda-sur && cd fde-tienda-sur
-python3.12 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt          # o requirements-dev.txt para correr las pruebas
+git clone https://github.com/nacholemmo/fde-tienda-sur.git && cd fde-tienda-sur
+uv venv                                  # crea .venv con Python 3.12 (.python-version); lo descarga si falta
+uv pip install -r requirements-dev.txt   # dependencias + pytest (requirements.txt si no vas a correr las pruebas)
 cp .env.example .env                     # y completar ANTHROPIC_API_KEY
 ```
 
 ```bash
-python src/motor.py                                  # consulta de ejemplo, llamada real
-python src/motor.py "Quiero cambiar el talle de una remera"
-python src/medir.py                                  # las 5 consultas de datos/consultas.json + tabla
-PROVEEDOR_LLM=simulado python src/medir.py           # mismo flujo sin API key ni costo
-pytest                                               # pruebas del contrato y del motor (sin API)
+uv run python src/motor.py                           # consulta de ejemplo, llamada real
+uv run python src/motor.py "Quiero cambiar el talle de una remera"
+uv run python src/medir.py                           # las 5 consultas de datos/consultas.json + tabla
+PROVEEDOR_LLM=simulado uv run python src/medir.py    # mismo flujo sin API key ni costo
+uv run pytest                                        # pruebas del contrato y del motor (sin API)
 ```
+
+`uv run` usa el `.venv` del proyecto sin tener que activarlo. Sin uv también funciona con las
+herramientas estándar: `python3.12 -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt`.
+
+**Por qué uv en lugar de pip:** instala mucho más rápido (está escrito en Rust, resuelve y descarga
+en paralelo y reusa un caché global), crea el entorno con la versión de Python que pide
+`.python-version` y la descarga si no está instalada, y reemplaza con una sola herramienta a
+`venv`, `pip` y `pyenv`.
 
 ## Estructura
 

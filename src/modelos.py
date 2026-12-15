@@ -70,7 +70,7 @@ class TipoError(str, Enum):
 class Entrada(BaseModel):
     """Consulta que el agente le pasa al motor."""
 
-    """Configuracion de validaciones para toda la clase modelo"""
+    # Configuración de validaciones para toda la clase
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     consulta: str = Field(
