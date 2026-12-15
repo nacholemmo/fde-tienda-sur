@@ -1,7 +1,6 @@
 """Plantillas de prompt, separadas del código que llama al modelo.
 
-En la PE2 las políticas van resumidas en el prompt de sistema (datos ficticios).
-En la PE3 este bloque se reemplaza por los fragmentos que traiga el RAG.
+Las políticas van resumidas en el prompt de sistema (datos ficticios).
 """
 
 POLITICAS_RESUMEN = """\
